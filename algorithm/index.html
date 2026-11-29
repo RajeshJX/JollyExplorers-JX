@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fffaf0">
+<meta name="description" content="Learn algorithms, paths and logical thinking by playing with JollyExplorers.">
+<title>Algorithm & Logic World | JollyExplorers</title>
+<link rel="stylesheet" href="algorithm.css">
+<script defer src="algorithm.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="../index.html"><span class="brand-mark">✦</span><span>JollyExplorers<small>ALGORITHM & LOGIC WORLD</small></span></a><a class="back-link" href="../index.html">← Main JollyExplorers</a></header>
+<main class="wrap">
+<section class="hero"><div class="hero-copy"><p class="eyebrow">Think · plan · explore · solve</p><h1>Welcome to<br><span>Algorithm & Logic World!</span></h1><p>Give clear instructions, discover paths, solve puzzles and learn how smart ideas work — one step at a time.</p><div class="hero-chips"><span>🧠 Think</span><span>🧭 Find paths</span><span>🧩 Solve</span><span>✨ Create</span></div></div><div class="hero-art" aria-hidden="true"><span class="robot">🤖</span><span class="spark s1">✦</span><span class="spark s2">➜</span><span class="spark s3">●</span></div></section>
+<section class="controls"><div><label for="age">Choose your explorer level</label><select id="age"><option value="young">Explorer · Ages 5–7</option><option value="builder" selected>Builder · Ages 8–10</option><option value="inventor">Inventor · Ages 11–14</option></select></div><div><label for="mode">Choose your activity style</label><select id="mode"><option value="learn">Learn with me</option><option value="practice">Practice</option><option value="challenge">Challenge</option></select></div></section>
+<section class="section"><div class="section-heading"><div><p class="eyebrow">Your first adventure</p><h2>Start with instructions</h2><p>Plan a route, arrange the steps, then watch your drawing come to life.</p></div><span class="count-pill">ALG-001</span></div>
+<article class="featured"><div class="featured-art">✏️<span>⬆️</span><span>➡️</span><span>🟦</span></div><div><p class="project-id">ALG-001 · BEGINNER</p><h2>Draw by Instructions</h2><p>Move a drawing robot across a grid. Each command is one small step. Can you follow the right path and reveal the picture?</p><button class="primary" id="start">Open activity →</button></div></article></section>
+<section class="section"><div class="section-heading"><div><p class="eyebrow">The learning journey</p><h2>More worlds to unlock</h2><p>Each adventure introduces a new way to think.</p></div></div><div class="catalogue" id="catalogue"></div></section>
+<section class="learning-note"><strong>What is an algorithm?</strong><p>An algorithm is a set of clear steps that helps us complete a task. You already use algorithms when you follow a recipe, give directions or build something in the right order.</p></section>
+</main>
+<div class="modal" id="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="dialog-head"><div><p class="eyebrow">ALG-001 · DRAW BY INSTRUCTIONS</p><h2 id="dialog-title">Guide the drawing robot</h2></div><button class="close" id="close" aria-label="Close activity">×</button></div><p class="mission" id="mission">Build the command sequence to draw the path.</p><div class="game-layout"><section class="board-panel"><div class="board-top"><strong id="board-label">Your drawing grid</strong><span id="step-count">0 steps</span></div><div id="grid" class="grid" role="img" aria-label="Drawing grid"></div><div class="legend"><span>🤖 Start</span><span class="legend-line"></span> Your path</div></section><section class="builder-panel"><h3>1. Choose your commands</h3><div class="command-palette"><button data-command="up">⬆️ Up</button><button data-command="down">⬇️ Down</button><button data-command="left">⬅️ Left</button><button data-command="right">➡️ Right</button></div><h3>2. Your instruction list</h3><div id="sequence" class="sequence"><span class="empty">Your steps will appear here.</span></div><div class="actions"><button class="primary" id="run">▶ Run steps</button><button class="secondary" id="undo">↶ Undo</button><button class="secondary" id="reset">Reset</button></div><div class="actions"><button class="secondary" id="hint">💡 Show a hint</button><button class="secondary" id="next">Next challenge →</button></div><p id="status" class="status" aria-live="polite">Add commands to begin.</p></section></div><div class="concept"><strong>💡 What you are learning</strong><span id="concept">A sequence is a set of instructions in the correct order.</span></div></section></div>
+<footer>✦ JollyExplorers JX · Make it. Try it. Learn something new.</footer>
+</body></html>
