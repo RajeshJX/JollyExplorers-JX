@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resistance and Dimmer</title>
+<style>
+:root{--bg:#f6efde;--ink:#1d1b16;--muted:#6b6455;--card:#fffaf0;--accent:#f2b400;--line:#e3d8bd;--chip:#efe5cb;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17150f;--ink:#f3ecd9;--muted:#a79f8a;--card:#221f16;--accent:#ffc83d;--line:#2d2a1e;--chip:#2e2a1c}}
+:root[data-theme="dark"]{--bg:#17150f;--ink:#f3ecd9;--muted:#a79f8a;--card:#221f16;--accent:#ffc83d;--line:#2d2a1e;--chip:#2e2a1c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{padding:16px 18px 0}
+h1{margin:0;font-size:18px;letter-spacing:.1em;text-transform:uppercase}
+header p{margin:2px 0 0;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+#stage{overflow:hidden;flex:1;min-height:300px;position:relative;touch-action:none;cursor:grab;
+background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);pointer-events:none}
+.panel{margin:0 12px 12px;padding:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;font-size:15px;padding:12px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--accent);color:#1d1b16}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.slots button{font:inherit;font-weight:700;font-size:13px;padding:10px 4px;border-radius:10px;border:1.5px solid var(--ink);background:var(--chip);color:var(--ink);cursor:pointer}
+.slots button.off{opacity:.45;border-style:dashed}
+.stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.stats span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--chip);border:1.5px solid var(--line)}
+#cap{margin:10px 2px 0;font-size:13.5px;line-height:1.5}
+small{display:block;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 0}
+@media (min-width:700px){.panel{width:calc(100% - 24px);max-width:760px;margin-left:auto;margin-right:auto;font-size:15px}.main,.seg button{font-size:17px}.slots button{font-size:15px;padding:14px 6px}.stats span{font-size:13px}#cap{font-size:15px}h1{font-size:22px}}
+@media (min-width:1000px),(min-width:700px) and (orientation:landscape){body{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,32vw,440px);grid-template-rows:auto minmax(0,1fr);overflow:hidden}header{grid-column:1/-1;padding:18px 24px 6px}#stage{min-height:0}.panel{width:auto;max-width:none;margin:12px 20px 20px 0;align-self:center;max-height:calc(100% - 32px);overflow:auto;padding:18px}}
+
+.gauge{height:16px;border-radius:99px;background:var(--chip);border:1.5px solid var(--line);position:relative;overflow:hidden;margin-top:10px}
+#fill{height:100%;width:0;background:#4caf50;transition:width .25s,background .25s}
+#mark{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+.main{font:inherit;font-weight:700;width:100%;padding:12px;margin-top:10px;border-radius:12px;border:2px solid var(--ink);background:var(--accent);color:#1d1b16;cursor:pointer;font-size:15px}
+.main:disabled{opacity:.35}
+.embedded header h1{display:none}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row button{font:inherit;font-weight:700;font-size:14px;padding:12px 6px;border-radius:12px;border:2px solid var(--ink);background:var(--chip);color:var(--ink);cursor:pointer}.row button.on{background:var(--accent);color:#1d1b16}
+#mis{background:linear-gradient(90deg,#ffe28a,#ffc83d);color:#1d1b16;border-radius:12px;padding:8px 12px;font-weight:700;font-size:13.5px;margin-bottom:10px;border:2px solid var(--ink)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+.cf{position:absolute;font-size:24px;pointer-events:none;z-index:3;animation:cf 1.2s ease-out forwards}
+@keyframes cf{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(300deg) scale(1.3)}}
+</style>
+<style>#stage{background:radial-gradient(circle at 50% 40%,#1b2a4a,#070b17)}#hint{color:#aab6d8}</style>
+</head>
+<body>
+<script>if(self!==top)document.documentElement.classList.add("embedded")</script>
+<header><h1>How It’s Wired</h1><p>Simulator 11 · Resistance and the dimmer</p></header>
+<div id="stage"><div id="flash"></div><div id="hint">Drag to rotate</div></div>
+<div class="panel"><div id="mis"></div>
+<div class="lbl"><span>Dimmer knob</span><span id="kv"></span></div>
+<input type="range" id="knob" min="0" max="100" value="25">
+<div class="lbl"><span>Resistor wire</span></div>
+<div class="seg"><button id="w1" class="on">Thick wire</button><button id="w2">Thin wire</button></div>
+<div class="stats"><span id="a"></span><span id="b"></span><span id="c"></span></div>
+<p id="cap"></p>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var THEME={"p1": 1383468, "p2": 2239556, "light": 0.7};
+(function(){
+var $=function(i){return document.getElementById(i)};
+var stage=$('stage'),TH=THEME,LM=TH.light||1;
+var scene=new THREE.Scene();
+var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+var cam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,100);
+cam.position.set(9,8,9);cam.lookAt(0,0.5,0);
+var hemi=new THREE.HemisphereLight(0xffffff,0xb8a97c,0.8*LM);scene.add(hemi);
+var sun=new THREE.DirectionalLight(0xffffff,0.95*LM);sun.position.set(5,10,4);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);var sc=sun.shadow.camera;sc.left=-8;sc.right=8;sc.top=8;sc.bottom=-8;sc.near=1;sc.far=30;sun.shadow.bias=-0.0008;scene.add(sun);
+var g=new THREE.Group();scene.add(g);
+var EDGE=new THREE.LineBasicMaterial({color:0x2a2418,transparent:true,opacity:0.7});
+function mat(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.55,metalness:0.08},o||{}))}
+function add(m,x,y,z,p){m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,40),EDGE));(p||g).add(m);return m}
+function box(w,h,d,c,x,y,z,p){return add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c)),x,y,z,p)}
+function cyl(r,h,c,x,y,z,p){return add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),mat(c)),x,y,z,p)}
+var Y=0.35,CU=0xd9822b;
+if(TH.plate!==false){
+  var sh=new THREE.Mesh(new THREE.PlaneGeometry(10.5,7.8),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0.14}));
+  sh.rotation.x=-Math.PI/2;sh.position.set(0.3,-0.34,0.3);g.add(sh);
+  box(9.2,0.25,6.6,TH.p1,0,-0.2,0);box(8.8,0.12,6.2,TH.p2,0,-0.02,0);
+}
+function wire(x1,z1,x2,z2,p){
+  box(Math.abs(x2-x1)||0.16,0.16,Math.abs(z2-z1)||0.16,CU,(x1+x2)/2,Y,(z1+z2)/2,p);
+  [[x1,z1],[x2,z2]].forEach(function(c){var s=new THREE.Mesh(new THREE.SphereGeometry(0.15,14,10),mat(CU,{metalness:0.5,roughness:0.35}));s.position.set(c[0],Y,c[1]);s.castShadow=true;(p||g).add(s)});
+}
+function mkLoop(pts){var segs=[],t=0;for(var i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push([a,b,l]);t+=l}return{segs:segs,total:t}}
+function onLoop(lp,t){var s=(((t%1)+1)%1)*lp.total;
+  for(var i=0;i<lp.segs.length;i++){var sg=lp.segs[i];if(s<=sg[2]){var f=s/sg[2];return[sg[0][0]+(sg[1][0]-sg[0][0])*f,sg[0][1]+(sg[1][1]-sg[0][1])*f]}s-=sg[2]}return lp.segs[0][0]}
+function mkDots(n){var a=[];for(var k=0;k<n;k++){var d=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),new THREE.MeshBasicMaterial({color:0xfff0a0}));d.userData.t=k/n;d.visible=false;g.add(d);a.push(d)}return a}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function mkPath(pts){var ls=[],t=0;for(var i=0;i<pts.length-1;i++){var l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1],pts[i+1][2]-pts[i][2]);ls.push(l);t+=l}return{pts:pts,ls:ls,total:t}}
+function pathAt(p,u){var s=clamp(u,0,0.9999)*p.total;for(var i=0;i<p.ls.length;i++){if(s<=p.ls[i]){var f=p.ls[i]?s/p.ls[i]:0,a=p.pts[i],b=p.pts[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}s-=p.ls[i]}return p.pts[p.pts.length-1]}
+function rodB(a,b,r,c,basic){var A=new THREE.Vector3(a[0],a[1],a[2]),B=new THREE.Vector3(b[0],b[1],b[2]);var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),6),basic?new THREE.MeshBasicMaterial({color:c}):mat(c));m.position.copy(A).add(B).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=!basic;g.add(m);return m}
+var GT=null;
+function glow(x,y,z,size,color){if(!GT){var c=document.createElement('canvas');c.width=c.height=128;var q=c.getContext('2d'),gr=q.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.3,'rgba(255,255,255,0.45)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);GT=new THREE.CanvasTexture(c)}
+  var m=new THREE.SpriteMaterial({map:GT,color:color||0xffc83d,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+  var s=new THREE.Sprite(m);s.position.set(x,y,z);s.scale.set(size,size,1);s.visible=false;g.add(s);s.setE=function(e){m.opacity=clamp(e,0,1)*0.9;s.visible=e>0.02};return s}
+var NS=200,spp=new Float32Array(NS*3),spc=new Float32Array(NS*3),spv=[],spl=new Float32Array(NS),spi=0;
+for(var _i=0;_i<NS;_i++){spp[_i*3+1]=-99;spv.push([0,0,0])}
+var spG=new THREE.BufferGeometry();spG.setAttribute('position',new THREE.BufferAttribute(spp,3));spG.setAttribute('color',new THREE.BufferAttribute(spc,3));
+var spP=new THREE.Points(spG,new THREE.PointsMaterial({size:7,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));spP.frustumCulled=false;g.add(spP);
+function burst(x,y,z,n,col,spd){var c=new THREE.Color(col||0xffd34e);for(var k=0;k<n;k++){var i=spi++%NS,a=Math.random()*6.28,s=(spd||3)*(0.4+Math.random());spp[i*3]=x;spp[i*3+1]=y;spp[i*3+2]=z;spv[i]=[Math.cos(a)*s,1+Math.random()*s,Math.sin(a)*s];spl[i]=0.6+Math.random()*0.6;spc[i*3]=c.r;spc[i*3+1]=c.g;spc[i*3+2]=c.b}}
+function spUpdate(dt){for(var i=0;i<NS;i++){if(spl[i]>0){spl[i]-=dt;var v=spv[i];v[1]-=7*dt;spp[i*3]+=v[0]*dt;spp[i*3+1]+=v[1]*dt;spp[i*3+2]+=v[2]*dt;if(spl[i]<=0)spp[i*3+1]=-99}}spG.attributes.position.needsUpdate=true;spG.attributes.color.needsUpdate=true}
+var MS=[],mi=0;
+function showM(){var el=$('mis');if(!el)return;el.innerHTML=mi>=MS.length?'🏆 All missions complete. Great job!':'⭐ Mission '+(mi+1)+' of '+MS.length+': '+MS[mi][0]}
+function MIS(a){MS=a;mi=0;showM()}
+function celebrate(){var em=['⭐','✨','🎉','💡','⚡'];for(var i=0;i<18;i++){var s=document.createElement('span');s.className='cf';s.textContent=em[i%5];var a=Math.random()*6.28,d=80+Math.random()*150;s.style.left='50%';s.style.top='42%';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');stage.appendChild(s);setTimeout((function(el){return function(){el.remove()}})(s),1250)}}
+function chkM(){if(mi<MS.length&&MS[mi][1]()){mi++;celebrate();showM()}}
+var drag=false,lx=0,lastAct=performance.now();
+stage.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;stage.style.cursor='grabbing'});
+addEventListener('pointerup',function(){drag=false;stage.style.cursor='grab'});
+addEventListener('pointermove',function(e){if(drag){g.rotation.y+=(e.clientX-lx)*0.01;lx=e.clientX}});
+document.addEventListener('pointerdown',function(){lastAct=performance.now()});
+function resize(){var w=stage.clientWidth,h=stage.clientHeight,asp=w/h,s=Math.max(4.9,6.0/asp)*(TH.zoom||1);if(!w||!h)return;renderer.setSize(w,h,false);
+  cam.left=-s*asp;cam.right=s*asp;cam.top=s;cam.bottom=-s;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+function bulbParts(x,z){
+  cyl(0.42,0.5,0x7a7a7a,x,0.45,z);cyl(0.3,0.2,0xb9b9b9,x,0.8,z);
+  var bm=mat(0xcfd8dc,{emissive:0,transparent:true,opacity:0.92,roughness:0.15,metalness:0});
+  var b=new THREE.Mesh(new THREE.SphereGeometry(0.66,28,20),bm);b.position.set(x,1.5,z);g.add(b);
+  var l=new THREE.PointLight(0xffc83d,0,8);l.position.set(x,1.7,z);g.add(l);var gl=glow(x,1.5,z,3.4);
+  return{m:bm,l:l,set:function(e){bm.emissive.setRGB(e,e*0.78,e*0.24);l.intensity=1.8*e;gl.setE(e)}};
+}
+function battery(x,z,p){box(1.1,1.0,1.8,0x34363b,x,0.5,z,p);box(1.1,0.3,1.8,0x57b560,x,1.15,z,p);box(1.1,0.1,1.8,0xffd34e,x,0.78,z,p);cyl(0.2,0.22,0xcfcfcf,x,1.41,z,p)}
+var r=0.25,thin=false,I=0,Rd=0,Pb=0,Pd=0,e=0,he=0,ctx=-0.7,V=6,RB=2,lastTxt='';
+var W=3.9,D=2.2,NRG=26,X0=-1.4,X1=1.4;
+wire(-W,D,-1.7,D);wire(1.7,D,W,D);wire(W,D,W,-D);wire(W,-D,-W,-D);wire(-W,-D,-W,D);
+battery(-W,0);var bulb=bulbParts(W,0);
+cyl(0.5,3.4,0xe3d2ae,0,0.55,D).rotation.z=Math.PI/2;
+cyl(0.62,0.12,0x777777,-1.75,0.55,D).rotation.z=Math.PI/2;cyl(0.62,0.12,0x777777,1.75,0.55,D).rotation.z=Math.PI/2;
+var rings=[];for(var k=0;k<NRG;k++){var m=new THREE.Mesh(new THREE.TorusGeometry(0.53,0.035,8,24),mat(CU,{emissive:0,metalness:0.4,roughness:0.4}));m.rotation.y=Math.PI/2;m.position.set(X0+(X1-X0)*k/(NRG-1),0.55,D);m.castShadow=true;g.add(m);rings.push(m)}
+var ct=new THREE.Group();ct.position.set(ctx,0,D);g.add(ct);box(0.22,0.45,0.22,0x333333,0,1.3,0,ct);cyl(0.2,0.16,0xd64533,0,1.6,0,ct);
+var hg=glow(0,0.9,D,3.4,0xff7a1a);
+var lp=mkLoop([[-W,D],[W,D],[W,-D],[-W,-D]]),dots=mkDots(40);
+function calc(){var Rm=thin?16:8;Rd=r*Rm;I=V/(RB+Rd);Pb=I*I*RB;Pd=I*I*Rd}
+function ui(){calc();$('w1').className=thin?'':'on';$('w2').className=thin?'on':'';$('kv').textContent=Math.round(r*100)+'%'}
+$('knob').oninput=function(){r=this.value/100;ui()};$('w1').onclick=function(){thin=false;ui()};$('w2').onclick=function(){thin=true;ui()};ui();
+function update(dt){
+  var k=Math.min(1,dt*7);ctx+=((X0+(X1-X0)*r)-ctx)*k;ct.position.x=ctx;
+  e+=(Math.sqrt(Pb/18)-e)*k;he+=(Math.min(1,Pd/4.5)-he)*k;bulb.set(e);
+  rings.forEach(function(m){var used=m.position.x<=ctx+0.001;var h=used?he:0;m.material.emissive.setRGB(h,h*0.35,0)});
+  hg.position.x=(X0+ctx)/2;var sz=1.6+(ctx-X0)*0.9;hg.scale.set(sz,sz,1);hg.setE(he*(r>0.02?1:0));
+  dots.forEach(function(d){d.visible=true;d.userData.t=(d.userData.t+dt*0.1*I/lp.total*3)%1;var p=onLoop(lp,d.userData.t);d.position.set(p[0],Y+0.22,p[1]);
+    var inC=Math.abs(p[1]-D)<0.1&&p[0]>=X0&&p[0]<=ctx;d.material.color.setRGB(1,inC?1-0.5*he:0.94,inC?0.65-0.6*he:0.63)});
+  var txt=I.toFixed(2)+'|'+Pb.toFixed(1)+'|'+Pd.toFixed(1)+'|'+thin;
+  if(txt!==lastTxt){lastTxt=txt;$('a').textContent='Current: '+I.toFixed(1)+' A';$('b').textContent='Bulb power: '+Pb.toFixed(1)+' W';$('c').textContent='Dimmer heat: '+Pd.toFixed(1)+' W';
+    $('cap').textContent=(r<0.02?'The knob is at zero, so no resistor is in the way. The bulb shines at full brightness.'
+     :Pd>3.5?'The dimmer coil is getting hot! Resistance turns some electrical energy into heat.'
+     :I<1?'Lots of resistance means little current, so the bulb is dim. Think of water squeezed through a narrow pipe.'
+     :'More resistance means less current. Turn the knob up to dim the bulb.')+(thin?' The thin wire has twice the resistance of the thick wire.':'')}
+}
+MIS([['Dim the bulb: get the current below 1 A',function(){return I<1}],['Make the dimmer coil glow hot',function(){return Pd>=4}],['Switch to the thin wire and keep the current below 1.2 A',function(){return thin&&I<1.2}]]);
+var clock=new THREE.Clock();
+(function loop(){var dt=Math.min(clock.getDelta(),0.1),t=clock.elapsedTime;
+  update(dt,t);spUpdate(dt);chkM();
+  if(!drag&&performance.now()-lastAct>6000)g.rotation.y+=dt*0.12;
+  if(TH.bob!==0)g.position.y=Math.sin(t*1.2)*0.04;
+  renderer.render(scene,cam);requestAnimationFrame(loop)})();
+})();
+</script>
+</body>
+</html>
