@@ -32,5 +32,5 @@ Each simulator is a standalone file. Edit or replace any one without touching th
 Needs internet for the 3D library (three.js from cdnjs). Everything else is local.
 
 ## Look and missions
-Simulators 4-12 share one visual engine (shadows, glow, sparks, themed worlds) and each has 3 missions with confetti rewards.
+All 12 simulators share one visual engine (shadows, glow, sparks, themed worlds) and each has 3 missions with confetti rewards.
 To change a world's look, edit the THEME line near the top of its script (background colours, floor colours, light level).
