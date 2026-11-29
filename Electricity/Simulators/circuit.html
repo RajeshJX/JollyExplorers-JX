@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>How a Circuit Works</title>
+<title>Simple Circuit</title>
 <style>
 :root{--bg:#f6efde;--ink:#1d1b16;--muted:#6b6455;--card:#fffaf0;--accent:#f2b400;--line:#e3d8bd;--chip:#efe5cb;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -12,179 +12,178 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column}
-header{padding:16px 18px 0;display:flex;justify-content:space-between;align-items:flex-end}
+header{padding:16px 18px 0}
 h1{margin:0;font-size:18px;letter-spacing:.1em;text-transform:uppercase}
 header p{margin:2px 0 0;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
-.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--chip);border:1.5px solid var(--line)}
 #stage{overflow:hidden;flex:1;min-height:300px;position:relative;touch-action:none;cursor:grab;
 background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #hint{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted);pointer-events:none}
 .panel{margin:0 12px 12px;padding:12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 6px 18px rgba(0,0,0,.08)}
-.main{font:inherit;font-weight:700;width:100%;padding:13px;border-radius:12px;border:2px solid var(--ink);background:var(--accent);color:#1d1b16;cursor:pointer;font-size:16px;box-shadow:0 3px 0 var(--ink)}
-.main:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
-.rows{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.step{background:var(--chip);border:1.5px solid var(--line);border-radius:12px;padding:8px 10px}
-.step small{display:block;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
-.ctl{display:flex;align-items:center;justify-content:space-between}
-.ctl b{font-size:20px}
-.ctl button{width:34px;height:34px;border-radius:10px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);font-size:20px;font-weight:700;cursor:pointer}
-.ctl button:disabled{opacity:.3}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;font-size:15px;padding:12px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--accent);color:#1d1b16}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.slots button{font:inherit;font-weight:700;font-size:13px;padding:10px 4px;border-radius:10px;border:1.5px solid var(--ink);background:var(--chip);color:var(--ink);cursor:pointer}
+.slots button.off{opacity:.45;border-style:dashed}
 .stats{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .stats span{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--chip);border:1.5px solid var(--line)}
 #cap{margin:10px 2px 0;font-size:13.5px;line-height:1.5}
+small{display:block;font-size:11px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 0}
 @media (min-width:700px){.panel{width:calc(100% - 24px);max-width:760px;margin-left:auto;margin-right:auto;font-size:15px}.main,.seg button{font-size:17px}.slots button{font-size:15px;padding:14px 6px}.stats span{font-size:13px}#cap{font-size:15px}h1{font-size:22px}}
 @media (min-width:1000px),(min-width:700px) and (orientation:landscape){body{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,32vw,440px);grid-template-rows:auto minmax(0,1fr);overflow:hidden}header{grid-column:1/-1;padding:18px 24px 6px}#stage{min-height:0}.panel{width:auto;max-width:none;margin:12px 20px 20px 0;align-self:center;max-height:calc(100% - 32px);overflow:auto;padding:18px}}
+
+.gauge{height:16px;border-radius:99px;background:var(--chip);border:1.5px solid var(--line);position:relative;overflow:hidden;margin-top:10px}
+#fill{height:100%;width:0;background:#4caf50;transition:width .25s,background .25s}
+#mark{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+.main{font:inherit;font-weight:700;width:100%;padding:12px;margin-top:10px;border-radius:12px;border:2px solid var(--ink);background:var(--accent);color:#1d1b16;cursor:pointer;font-size:15px}
+.main:disabled{opacity:.35}
 .embedded header h1{display:none}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row button{font:inherit;font-weight:700;font-size:14px;padding:12px 6px;border-radius:12px;border:2px solid var(--ink);background:var(--chip);color:var(--ink);cursor:pointer}.row button.on{background:var(--accent);color:#1d1b16}
+#mis{background:linear-gradient(90deg,#ffe28a,#ffc83d);color:#1d1b16;border-radius:12px;padding:8px 12px;font-weight:700;font-size:13.5px;margin-bottom:10px;border:2px solid var(--ink)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+.cf{position:absolute;font-size:24px;pointer-events:none;z-index:3;animation:cf 1.2s ease-out forwards}
+@keyframes cf{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(300deg) scale(1.3)}}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row button{font:inherit;font-weight:700;font-size:14px;padding:12px 6px;border-radius:12px;border:2px solid var(--ink);background:var(--chip);color:var(--ink);cursor:pointer}.row button.on{background:var(--accent);color:#1d1b16}
+#mis{background:linear-gradient(90deg,#ffe28a,#ffc83d);color:#1d1b16;border-radius:12px;padding:8px 12px;font-weight:700;font-size:13.5px;margin-bottom:10px;border:2px solid var(--ink)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+.cf{position:absolute;font-size:24px;pointer-events:none;z-index:3;animation:cf 1.2s ease-out forwards}
+@keyframes cf{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(300deg) scale(1.3)}}
 </style>
+<style>#stage{background:linear-gradient(#ffd6cc,#ffab9c)}#hint{color:#7a3a30}</style>
 </head>
 <body>
 <script>if(self!==top)document.documentElement.classList.add("embedded")</script>
-<header><div><h1>How It’s Wired</h1><p>Lesson 1 · The simple circuit</p></div><span class="badge" id="brt">0%</span></header>
-<div id="stage"><div id="hint">Drag to rotate</div></div>
-<div class="panel">
+<header><h1>How It’s Wired</h1><p>Simulator 1 · The simple circuit</p></header>
+<div id="stage"><div id="flash"></div><div id="hint">Drag to rotate</div></div>
+<div class="panel"><div id="mis"></div>
 <button class="main" id="sw">Switch ON</button>
-<div class="rows">
- <div class="step"><small>Bulbs</small><div class="ctl"><button id="bm">−</button><b id="bn">1</b><button id="bp">+</button></div></div>
- <div class="step"><small>Batteries</small><div class="ctl"><button id="tm">−</button><b id="tn">1</b><button id="tp">+</button></div></div>
-</div>
-<div class="stats"><span id="sv"></span><span id="sc"></span></div>
+<div class="lbl"><span>Bulbs</span></div>
+<div class="seg" style="grid-template-columns:repeat(3,1fr)"><button id="b1" class="on">1</button><button id="b2">2</button><button id="b3">3</button></div>
+<div class="lbl"><span>Batteries</span></div>
+<div class="seg"><button id="t1" class="on">1</button><button id="t2">2</button></div>
+<div class="stats"><span id="a"></span><span id="b"></span></div>
 <p id="cap"></p>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+var THEME={"p1": 12144703, "p2": 15309448, "light": 0.82, "glow": 0.45};
 (function(){
 var $=function(i){return document.getElementById(i)};
-var stage=$('stage'),on=false,nB=1,nT=1;
+var stage=$('stage'),TH=THEME,LM=TH.light||1;
 var scene=new THREE.Scene();
 var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
 var cam=new THREE.OrthographicCamera(-1,1,1,-1,0.1,100);
 cam.position.set(9,8,9);cam.lookAt(0,0.5,0);
-scene.add(new THREE.HemisphereLight(0xffffff,0xb8a97c,0.85));
-var sun=new THREE.DirectionalLight(0xffffff,0.6);sun.position.set(5,10,4);scene.add(sun);
+var hemi=new THREE.HemisphereLight(0xffffff,0xb8a97c,0.8*LM);scene.add(hemi);
+var sun=new THREE.DirectionalLight(0xffffff,0.95*LM);sun.position.set(5,10,4);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);var sc=sun.shadow.camera;sc.left=-8;sc.right=8;sc.top=8;sc.bottom=-8;sc.near=1;sc.far=30;sun.shadow.bias=-0.0008;scene.add(sun);
 var g=new THREE.Group();scene.add(g);
-var parts=new THREE.Group();g.add(parts);
-var EDGE=new THREE.LineBasicMaterial({color:0x2a2418});
-
-function mat(c,o){return new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}))}
-function add(m,x,y,z,p){m.position.set(x,y,z);m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,40),EDGE));(p||g).add(m);return m}
+var EDGE=new THREE.LineBasicMaterial({color:0x2a2418,transparent:true,opacity:0.7});
+function mat(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.55,metalness:0.08},o||{}))}
+function add(m,x,y,z,p){m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry,40),EDGE));(p||g).add(m);return m}
 function box(w,h,d,c,x,y,z,p){return add(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c)),x,y,z,p)}
-function cyl(r,h,c,x,y,z,p){return add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,28),mat(c)),x,y,z,p)}
-
-var W=3,D=2,Y=0.35;
-// layered base plate + soft shadow
-var sh=new THREE.Mesh(new THREE.PlaneGeometry(10.5,7.8),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.12}));
-sh.rotation.x=-Math.PI/2;sh.position.set(0.3,-0.34,0.3);g.add(sh);
-box(9.2,0.25,6.6,0xcdbb8a,0,-0.2,0);
-box(8.8,0.12,6.2,0xe6d9b0,0,-0.02,0);
-// copper wires
-var cu=0xd9822b;
-[[0,Y,D,2*W,.16,.16],[0,Y,-D,2*W,.16,.16],[W,Y,0,.16,.16,2*D],[-W,Y,0,.16,.16,2*D]]
- .forEach(function(a){box(a[3],a[4],a[5],cu,a[0],a[1],a[2])});
-[[W,D],[W,-D],[-W,D],[-W,-D]].forEach(function(c){add(new THREE.Mesh(new THREE.SphereGeometry(0.15,16,12),mat(cu)),c[0],Y,c[1])});
-
-// switch (front, fixed)
+function cyl(r,h,c,x,y,z,p){return add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24),mat(c)),x,y,z,p)}
+var Y=0.35,CU=0xd9822b;
+if(TH.plate!==false){
+  var sh=new THREE.Mesh(new THREE.PlaneGeometry(10.5,7.8),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:0.14}));
+  sh.rotation.x=-Math.PI/2;sh.position.set(0.3,-0.34,0.3);g.add(sh);
+  box(9.2,0.25,6.6,TH.p1,0,-0.2,0);box(8.8,0.12,6.2,TH.p2,0,-0.02,0);
+}
+function wire(x1,z1,x2,z2,p){
+  box(Math.abs(x2-x1)||0.16,0.16,Math.abs(z2-z1)||0.16,CU,(x1+x2)/2,Y,(z1+z2)/2,p);
+  [[x1,z1],[x2,z2]].forEach(function(c){var s=new THREE.Mesh(new THREE.SphereGeometry(0.15,14,10),mat(CU,{metalness:0.5,roughness:0.35}));s.position.set(c[0],Y,c[1]);s.castShadow=true;(p||g).add(s)});
+}
+function mkLoop(pts){var segs=[],t=0;for(var i=0;i<pts.length;i++){var a=pts[i],b=pts[(i+1)%pts.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push([a,b,l]);t+=l}return{segs:segs,total:t}}
+function onLoop(lp,t){var s=(((t%1)+1)%1)*lp.total;
+  for(var i=0;i<lp.segs.length;i++){var sg=lp.segs[i];if(s<=sg[2]){var f=s/sg[2];return[sg[0][0]+(sg[1][0]-sg[0][0])*f,sg[0][1]+(sg[1][1]-sg[0][1])*f]}s-=sg[2]}return lp.segs[0][0]}
+function mkDots(n){var a=[];for(var k=0;k<n;k++){var d=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),new THREE.MeshBasicMaterial({color:0xfff0a0}));d.userData.t=k/n;d.visible=false;g.add(d);a.push(d)}return a}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function mkPath(pts){var ls=[],t=0;for(var i=0;i<pts.length-1;i++){var l=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1],pts[i+1][2]-pts[i][2]);ls.push(l);t+=l}return{pts:pts,ls:ls,total:t}}
+function pathAt(p,u){var s=clamp(u,0,0.9999)*p.total;for(var i=0;i<p.ls.length;i++){if(s<=p.ls[i]){var f=p.ls[i]?s/p.ls[i]:0,a=p.pts[i],b=p.pts[i+1];return[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}s-=p.ls[i]}return p.pts[p.pts.length-1]}
+function rodB(a,b,r,c,basic){var A=new THREE.Vector3(a[0],a[1],a[2]),B=new THREE.Vector3(b[0],b[1],b[2]);var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),6),basic?new THREE.MeshBasicMaterial({color:c}):mat(c));m.position.copy(A).add(B).multiplyScalar(0.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=!basic;g.add(m);return m}
+var GT=null;
+function glow(x,y,z,size,color){if(!GT){var c=document.createElement('canvas');c.width=c.height=128;var q=c.getContext('2d'),gr=q.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.3,'rgba(255,255,255,0.45)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);GT=new THREE.CanvasTexture(c)}
+  var m=new THREE.SpriteMaterial({map:GT,color:color||0xffc83d,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+  var s=new THREE.Sprite(m);s.position.set(x,y,z);s.scale.set(size,size,1);s.visible=false;g.add(s);s.setE=function(e){m.opacity=clamp(e,0,1)*(TH.glow||0.9);s.visible=e>0.02};return s}
+var NS=200,spp=new Float32Array(NS*3),spc=new Float32Array(NS*3),spv=[],spl=new Float32Array(NS),spi=0;
+for(var _i=0;_i<NS;_i++){spp[_i*3+1]=-99;spv.push([0,0,0])}
+var spG=new THREE.BufferGeometry();spG.setAttribute('position',new THREE.BufferAttribute(spp,3));spG.setAttribute('color',new THREE.BufferAttribute(spc,3));
+var spP=new THREE.Points(spG,new THREE.PointsMaterial({size:7,sizeAttenuation:false,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));spP.frustumCulled=false;g.add(spP);
+function burst(x,y,z,n,col,spd){var c=new THREE.Color(col||0xffd34e);for(var k=0;k<n;k++){var i=spi++%NS,a=Math.random()*6.28,s=(spd||3)*(0.4+Math.random());spp[i*3]=x;spp[i*3+1]=y;spp[i*3+2]=z;spv[i]=[Math.cos(a)*s,1+Math.random()*s,Math.sin(a)*s];spl[i]=0.6+Math.random()*0.6;spc[i*3]=c.r;spc[i*3+1]=c.g;spc[i*3+2]=c.b}}
+function spUpdate(dt){for(var i=0;i<NS;i++){if(spl[i]>0){spl[i]-=dt;var v=spv[i];v[1]-=7*dt;spp[i*3]+=v[0]*dt;spp[i*3+1]+=v[1]*dt;spp[i*3+2]+=v[2]*dt;if(spl[i]<=0)spp[i*3+1]=-99}}spG.attributes.position.needsUpdate=true;spG.attributes.color.needsUpdate=true}
+var MS=[],mi=0;
+function showM(){var el=$('mis');if(!el)return;el.innerHTML=mi>=MS.length?'🏆 All missions complete. Great job!':'⭐ Mission '+(mi+1)+' of '+MS.length+': '+MS[mi][0]}
+function MIS(a){MS=a;mi=0;showM()}
+function celebrate(){var em=['⭐','✨','🎉','💡','⚡'];for(var i=0;i<18;i++){var s=document.createElement('span');s.className='cf';s.textContent=em[i%5];var a=Math.random()*6.28,d=80+Math.random()*150;s.style.left='50%';s.style.top='42%';s.style.setProperty('--dx',Math.cos(a)*d+'px');s.style.setProperty('--dy',Math.sin(a)*d+'px');stage.appendChild(s);setTimeout((function(el){return function(){el.remove()}})(s),1250)}}
+function chkM(){if(mi<MS.length&&MS[mi][1]()){mi++;celebrate();showM()}}
+var drag=false,lx=0,lastAct=performance.now();
+stage.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;stage.style.cursor='grabbing'});
+addEventListener('pointerup',function(){drag=false;stage.style.cursor='grab'});
+addEventListener('pointermove',function(e){if(drag){g.rotation.y+=(e.clientX-lx)*0.01;lx=e.clientX}});
+document.addEventListener('pointerdown',function(){lastAct=performance.now()});
+function resize(){var w=stage.clientWidth,h=stage.clientHeight,asp=w/h,s=Math.max(4.9,6.0/asp)*(TH.zoom||1);if(!w||!h)return;renderer.setSize(w,h,false);
+  cam.left=-s*asp;cam.right=s*asp;cam.top=s;cam.bottom=-s;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+function bulbParts(x,z){
+  cyl(0.42,0.5,0x7a7a7a,x,0.45,z);cyl(0.3,0.2,0xb9b9b9,x,0.8,z);
+  var bm=mat(0xcfd8dc,{emissive:0,transparent:true,opacity:0.92,roughness:0.15,metalness:0});
+  var b=new THREE.Mesh(new THREE.SphereGeometry(0.66,28,20),bm);b.position.set(x,1.5,z);g.add(b);
+  var l=new THREE.PointLight(0xffc83d,0,8);l.position.set(x,1.7,z);g.add(l);var gl=glow(x,1.5,z,3.4);
+  return{m:bm,l:l,set:function(e){bm.emissive.setRGB(e,e*0.78,e*0.24);l.intensity=1.8*e;gl.setE(e)}};
+}
+function battery(x,z,p){box(1.1,1.0,1.8,0x34363b,x,0.5,z,p);box(1.1,0.3,1.8,0x57b560,x,1.15,z,p);box(1.1,0.1,1.8,0xffd34e,x,0.78,z,p);cyl(0.2,0.22,0xcfcfcf,x,1.41,z,p)}
+function slot(){var grp=new THREE.Group();g.add(grp);cyl(0.42,0.5,0x7a7a7a,0,0.45,0,grp);cyl(0.3,0.2,0xb9b9b9,0,0.8,0,grp);
+  var bm=mat(0xcfd8dc,{emissive:0,transparent:true,opacity:0.92,roughness:0.15});var bulb=new THREE.Mesh(new THREE.SphereGeometry(0.66,28,20),bm);bulb.position.y=1.5;grp.add(bulb);
+  var l=new THREE.PointLight(0xffc83d,0,8);g.add(l);var s=glow(0,0,0,3.4);
+  return{grp:grp,bulb:bulb,e:0,put:function(x,z){grp.position.set(x,0,z);l.position.set(x,1.7,z);s.position.set(x,1.5,z)},set:function(e){bm.emissive.setRGB(e,e*0.78,e*0.24);l.intensity=1.8*e;s.setE(e)}}}
+var W=3,D=2,on=false,nB=1,nT=1,ang=0.9,bright=0,lastTxt='';
+wire(-W,D,W,D);wire(W,D,W,-D);wire(W,-D,-W,-D);wire(-W,-D,-W,D);
 box(1.7,0.2,1.1,0xefe7d2,0,0.1,D);
 var pivot=new THREE.Group();pivot.position.set(-0.6,0.4,D);g.add(pivot);
 box(1.35,0.1,0.24,0xd64533,0.67,0,0,pivot);cyl(0.07,0.12,0xffffff,1.3,0.02,0,pivot);
 cyl(0.11,0.3,0x8a8a8a,-0.6,0.32,D);cyl(0.11,0.3,0x8a8a8a,0.75,0.32,D);
-
-// rebuildable parts
-var bulbs=[];
+var bg=new THREE.Group();g.add(bg),sl=[slot(),slot(),slot()];
+var lp=mkLoop([[-W,D],[W,D],[W,-D],[-W,-D]]),dots=mkDots(32);
 function build(){
-  while(parts.children.length)parts.remove(parts.children[0]);
-  bulbs=[];
-  var zs=nT===1?[0]:[-0.95,0.95];
-  zs.forEach(function(z){
-    box(1.1,1.0,1.4,0x34363b,-W,0.5,z,parts);
-    box(1.1,0.3,1.4,0x57b560,-W,1.15,z,parts);
-    box(1.1,0.1,1.4,0xffd34e,-W,0.78,z,parts);
-    cyl(0.2,0.22,0xcfcfcf,-W,1.41,z,parts);
-  });
+  while(bg.children.length)bg.remove(bg.children[0]);
+  for(var i=0;i<nT;i++){box(1.0,1.0,0.56,i%2?0x34363b:0x57b560,-W,0.5,(i-(nT-1)/2)*0.62,bg)}
+  cyl(0.2,0.22,0xcfcfcf,-W,1.1,0,bg);
   var xs=nB===1?[0]:nB===2?[-1.3,1.3]:[-2,0,2];
-  xs.forEach(function(x){
-    cyl(0.42,0.5,0x7a7a7a,x,0.45,-D,parts);
-    cyl(0.3,0.2,0xb9b9b9,x,0.8,-D,parts);
-    var bm=mat(0xcfd8dc,{emissive:0x000000,transparent:true,opacity:0.95});
-    var b=new THREE.Mesh(new THREE.SphereGeometry(0.68,28,20),bm);b.position.set(x,1.5,-D);parts.add(b);
-    var halo=new THREE.Mesh(new THREE.SphereGeometry(1.05,20,14),new THREE.MeshBasicMaterial({color:0xffd34e,transparent:true,opacity:0,depthWrite:false}));
-    halo.position.copy(b.position);parts.add(halo);
-    var l=new THREE.PointLight(0xffc83d,0,9);l.position.set(x,1.7,-D);parts.add(l);
-    bulbs.push({m:bm,h:halo,l:l});
-  });
+  sl.forEach(function(s,i){s.grp.visible=i<nB;if(i<nB)s.put(xs[i],-D);else s.set(0)});
 }
-
-// current dots
-var path=[[-W,D],[W,D],[W,-D],[-W,-D]],segs=[],total=0;
-for(var i=0;i<4;i++){var a=path[i],b=path[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push([a,b,l]);total+=l}
-var dots=[];
-for(var k=0;k<30;k++){
-  var d=new THREE.Mesh(new THREE.SphereGeometry(0.11,10,8),new THREE.MeshBasicMaterial({color:0xfff0a0}));
-  d.userData.t=k/30;d.visible=false;g.add(d);dots.push(d);
-}
-function place(d){
-  var s=d.userData.t*total;
-  for(var i=0;i<4;i++){
-    if(s<=segs[i][2]){var f=s/segs[i][2],a=segs[i][0],b=segs[i][1];
-      d.position.set(a[0]+(b[0]-a[0])*f,Y+0.22,a[1]+(b[1]-a[1])*f);return}
-    s-=segs[i][2];
-  }
-}
-
-var bright=0;
 function ui(){
   $('sw').textContent=on?'Switch OFF':'Switch ON';
-  $('bn').textContent=nB;$('tn').textContent=nT;
-  $('bm').disabled=nB<=1;$('bp').disabled=nB>=3;$('tm').disabled=nT<=1;$('tp').disabled=nT>=2;
-  var v=nT*1.5,p=on?Math.round(nT/nB*100):0;
-  $('sv').textContent='Voltage '+v.toFixed(1)+' V';
-  $('sc').textContent='Each bulb gets '+(v/nB).toFixed(1)+' V';
-  $('brt').textContent='Brightness '+p+'%';
-  dots.forEach(function(d){d.visible=on});
-  $('cap').textContent=!on
-    ?'The switch is open, which leaves a gap in the loop. No current can flow, so the bulbs stay dark.'
-    :nT/nB>1?'More battery push than the bulb needs. It glows extra bright, and a real bulb could burn out.'
-    :nB>1?'The bulbs are in series, so they share the voltage. More bulbs means each one is dimmer.'
-    :'The loop is complete, so current flows from the battery through the bulb and back.';
+  [1,2,3].forEach(function(i){$('b'+i).className=nB===i?'on':''});[1,2].forEach(function(i){$('t'+i).className=nT===i?'on':''});
+  build();
 }
-function set(fn){fn();build();ui()}
-$('sw').onclick=function(){set(function(){on=!on})};
-$('bp').onclick=function(){set(function(){nB++})};
-$('bm').onclick=function(){set(function(){nB--})};
-$('tp').onclick=function(){set(function(){nT++})};
-$('tm').onclick=function(){set(function(){nT--})};
-build();ui();
-
-var drag=false,lx=0;
-stage.addEventListener('pointerdown',function(e){drag=true;lx=e.clientX;stage.style.cursor='grabbing'});
-addEventListener('pointerup',function(){drag=false;stage.style.cursor='grab'});
-addEventListener('pointermove',function(e){if(drag){g.rotation.y+=(e.clientX-lx)*0.01;lx=e.clientX}});
-function resize(){
-  var w=stage.clientWidth,h=stage.clientHeight,asp=w/h,s=Math.max(4.9,6.0/asp);
-  if(!w||!h)return;renderer.setSize(w,h,false);
-  cam.left=-s*asp;cam.right=s*asp;cam.top=s;cam.bottom=-s;cam.updateProjectionMatrix();
-}
-addEventListener('resize',resize);resize();if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
-
-var ang=0,clock=new THREE.Clock();
-(function loop(){
-  var dt=clock.getDelta(),t=clock.elapsedTime;
+$('sw').onclick=function(){on=!on;ui()};[1,2,3].forEach(function(i){$('b'+i).onclick=function(){nB=i;ui()}});[1,2].forEach(function(i){$('t'+i).onclick=function(){nT=i;ui()}});ui();
+function update(dt){
   ang+=((on?0:0.9)-ang)*Math.min(1,dt*10);pivot.rotation.z=ang;
-  var target=on?nT/nB:0;bright+=(target-bright)*Math.min(1,dt*6);
-  var e=Math.min(1,bright);
-  bulbs.forEach(function(b){
-    b.m.emissive.setRGB(e,e*0.78,e*0.24);
-    b.h.material.opacity=0.28*e;
-    b.l.intensity=1.8*bright;
-  });
-  if(!drag&&!on)g.rotation.y+=0;
-  if(on)dots.forEach(function(d){d.userData.t=(d.userData.t+dt*0.07*nT)%1;place(d)});
-  g.position.y=Math.sin(t*1.2)*0.04;
-  renderer.render(scene,cam);
-  requestAnimationFrame(loop);
-})();
+  var target=on?Math.min(1.6,nT/nB):0;bright+=(target-bright)*Math.min(1,dt*6);var e=Math.min(1,bright);
+  sl.forEach(function(s,i){if(i<nB)s.set(e)});
+  dots.forEach(function(d){d.visible=on;if(on){d.userData.t=(d.userData.t+dt*0.07*nT/(lp.total/10))%1;var p=onLoop(lp,d.userData.t);d.position.set(p[0],Y+0.22,p[1])}});
+  var txt=on+'|'+nB+'|'+nT;
+  if(txt!==lastTxt){lastTxt=txt;$('a').textContent='Voltage: '+(1.5*nT).toFixed(1)+' V';$('b').textContent='Each bulb gets: '+(1.5*nT/nB).toFixed(1)+' V';
+    $('cap').textContent=!on?'The switch is open, which leaves a gap in the loop. No current can flow, so the bulbs stay dark.'
+     :nT/nB>1?'More battery push than the bulb needs. It glows extra bright, and a real bulb could burn out.'
+     :nB>1?'The bulbs are in one loop (in series), so they share the voltage. More bulbs means each one is dimmer.'
+     :'The loop is complete, so current flows from the battery through the bulb and back.'}
+}
+MIS([['Close the switch to light the bulb',function(){return on}],['Add a second bulb and watch it get dimmer',function(){return on&&nB>=2}],['Add a second battery to make the bulbs brighter again',function(){return on&&nB>=2&&nT>=2}]]);
+var clock=new THREE.Clock();
+(function loop(){var dt=Math.min(clock.getDelta(),0.1),t=clock.elapsedTime;
+  update(dt,t);spUpdate(dt);chkM();
+  if(!drag&&performance.now()-lastAct>6000)g.rotation.y+=dt*0.12;
+  if(TH.bob!==0)g.position.y=Math.sin(t*1.2)*0.04;
+  renderer.render(scene,cam);requestAnimationFrame(loop)})();
 })();
 </script>
 </body>

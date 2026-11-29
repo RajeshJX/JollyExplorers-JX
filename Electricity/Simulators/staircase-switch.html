@@ -46,6 +46,13 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
 .cf{position:absolute;font-size:24px;pointer-events:none;z-index:3;animation:cf 1.2s ease-out forwards}
 @keyframes cf{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(300deg) scale(1.3)}}
+input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.row button{font:inherit;font-weight:700;font-size:14px;padding:12px 6px;border-radius:12px;border:2px solid var(--ink);background:var(--chip);color:var(--ink);cursor:pointer}.row button.on{background:var(--accent);color:#1d1b16}
+#mis{background:linear-gradient(90deg,#ffe28a,#ffc83d);color:#1d1b16;border-radius:12px;padding:8px 12px;font-weight:700;font-size:13.5px;margin-bottom:10px;border:2px solid var(--ink)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+.cf{position:absolute;font-size:24px;pointer-events:none;z-index:3;animation:cf 1.2s ease-out forwards}
+@keyframes cf{from{opacity:1;transform:translate(0,0) scale(.6)}to{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(300deg) scale(1.3)}}
 </style>
 <style>#stage{background:linear-gradient(#ffe9c7,#f6c98a)}#hint{color:#6b6455}</style>
 </head>
@@ -60,7 +67,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin:6px 0 0}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-var THEME={"p1": 9067574, "p2": 12158807, "light": 0.8};
+var THEME={"p1": 9067574, "p2": 12158807, "light": 0.8, "glow": 0.45};
 (function(){
 var $=function(i){return document.getElementById(i)};
 var stage=$('stage'),TH=THEME,LM=TH.light||1;
@@ -101,7 +108,7 @@ function rodB(a,b,r,c,basic){var A=new THREE.Vector3(a[0],a[1],a[2]),B=new THREE
 var GT=null;
 function glow(x,y,z,size,color){if(!GT){var c=document.createElement('canvas');c.width=c.height=128;var q=c.getContext('2d'),gr=q.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.3,'rgba(255,255,255,0.45)');gr.addColorStop(1,'rgba(255,255,255,0)');q.fillStyle=gr;q.fillRect(0,0,128,128);GT=new THREE.CanvasTexture(c)}
   var m=new THREE.SpriteMaterial({map:GT,color:color||0xffc83d,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
-  var s=new THREE.Sprite(m);s.position.set(x,y,z);s.scale.set(size,size,1);s.visible=false;g.add(s);s.setE=function(e){m.opacity=clamp(e,0,1)*0.9;s.visible=e>0.02};return s}
+  var s=new THREE.Sprite(m);s.position.set(x,y,z);s.scale.set(size,size,1);s.visible=false;g.add(s);s.setE=function(e){m.opacity=clamp(e,0,1)*(TH.glow||0.9);s.visible=e>0.02};return s}
 var NS=200,spp=new Float32Array(NS*3),spc=new Float32Array(NS*3),spv=[],spl=new Float32Array(NS),spi=0;
 for(var _i=0;_i<NS;_i++){spp[_i*3+1]=-99;spv.push([0,0,0])}
 var spG=new THREE.BufferGeometry();spG.setAttribute('position',new THREE.BufferAttribute(spp,3));spG.setAttribute('color',new THREE.BufferAttribute(spc,3));
