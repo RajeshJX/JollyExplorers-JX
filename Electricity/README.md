@@ -11,6 +11,9 @@ simulators/electric-motor.html   Simulator 6: electric motor
 simulators/electromagnet.html    Simulator 7: electromagnet
 simulators/transformer.html      Simulator 8: transformer
 simulators/static-electricity.html Simulator 9: static electricity
+simulators/wind-power.html        Simulator 10: wind farm
+simulators/dimmer.html            Simulator 11: resistance and dimmer
+simulators/lightning.html         Simulator 12: lightning and the rod
 
 Each simulator is a standalone file. Edit or replace any one without touching the others.
 
@@ -27,3 +30,7 @@ Each simulator is a standalone file. Edit or replace any one without touching th
 2. Add one line to the SIMS list near the bottom of index.html.
 
 Needs internet for the 3D library (three.js from cdnjs). Everything else is local.
+
+## Look and missions
+Simulators 4-12 share one visual engine (shadows, glow, sparks, themed worlds) and each has 3 missions with confetti rewards.
+To change a world's look, edit the THEME line near the top of its script (background colours, floor colours, light level).
